@@ -11,7 +11,7 @@
 import re
 
 from pygments.lexer import Lexer, RegexLexer, bygroups, words, do_insertions, \
-    include, default, line_re
+    include, default, line_re, using, this
 from pygments.token import Comment, Operator, Keyword, Name, String, \
     Number, Punctuation, Generic, Whitespace
 
@@ -86,6 +86,72 @@ class ErlangLexer(RegexLexer):
 
     base_re = r'(?:[2-9]|[12][0-9]|3[0-6])'
 
+    def gen_erlang_sigil_rules():
+        # all valid sigil delimiters (excluding triple quotes)
+        delimiters = [
+            (r'\(', r'\)', 'pa'),
+            (r'\[', r'\]', 'sb'),
+            (r'\{', r'\}', 'cb'),
+            ('<',   '>',   'ab'),
+            ('/',   '/',   'slas'),
+            (r'\|', r'\|', 'pipe'),
+            ("'",   "'",   'apos'),
+            ('"',   '"',   'quot'),
+            ('`',   '`',   'btick'),
+            ('#',   '#',   'hash'),
+        ]
+
+        # Triple-quoted strings end at a line that starts with as many quotes
+        # as the opening line has, or else at the end of the text. Without a
+        # letter they are verbatim, unlike with the other delimiters.
+        triquot = (r'("{3,})([^\S\n]*\n(?:.*\n)*?)'
+                   r'([^\S\n]*\2|.*\Z)')
+
+        states = {
+            'sigils': [
+                (r'(~[BS]?)' + triquot,
+                 bygroups(String.Affix, String,
+                          using(this, state='sigil-verbatim'), String)),
+                (r'(~[bs])' + triquot,
+                 bygroups(String.Affix, String,
+                          using(this, state='sigil-escapes'), String)),
+            ],
+            'sigil-verbatim': [
+                include('interpol'),
+                (r'[^~]+', String),
+            ],
+            'sigil-escapes': [
+                include('escapes'),
+                include('interpol'),
+                (r'[^\\~]+', String),
+                (r'\\', String),
+            ],
+        }
+
+        for lterm, rterm, name in delimiters:
+            states['sigils'] += [
+                (rf'(~[bs]?)({lterm})', bygroups(String.Affix, String),
+                 name + '-escapes'),
+                (rf'(~[BS])({lterm})', bygroups(String.Affix, String),
+                 name + '-verbatim'),
+            ]
+            states[name + '-escapes'] = [
+                (rf'\\{rterm}', String.Escape),
+                include('escapes'),
+                (rf'[^\\~{rterm}]+', String),
+                (r'\\', String),
+                include(name + '-verbatim'),
+            ]
+            states[name + '-verbatim'] = [
+                (rterm, String, '#pop'),
+                # the delimiter ends the sigil even in a format sequence
+                (rf'~[0-9.*]*(?={rterm})', String),
+                include('interpol'),
+                (rf'[^~{rterm}]+', String),
+            ]
+
+        return states
+
     tokens = {
         'root': [
             (r'\s+', Whitespace),
@@ -96,6 +162,7 @@ class ErlangLexer(RegexLexer):
             (r'^-', Punctuation, 'directive'),
             (operators, Operator),
             (r'"', String, 'string'),
+            include('sigils'),
             (r'<<', Name.Label),
             (r'>>', Name.Label),
             ('(' + atom_re + ')(:)', bygroups(Name.Namespace, Punctuation)),
@@ -119,10 +186,16 @@ class ErlangLexer(RegexLexer):
             (r'#\{', Punctuation, 'map_key'),
         ],
         'string': [
-            (escape_re, String.Escape),
+            include('escapes'),
             (r'"', String, '#pop'),
-            (r'~[0-9.*]*[~#+BPWXb-ginpswx]', String.Interpol),
+            include('interpol'),
             (r'[^"\\~]+', String),
+        ],
+        'escapes': [
+            (escape_re, String.Escape),
+        ],
+        'interpol': [
+            (r'~[0-9.*]*[~#+BPWXb-ginpswx]', String.Interpol),
             (r'~', String),
         ],
         'directive': [
@@ -144,6 +217,7 @@ class ErlangLexer(RegexLexer):
             (r'(?=\})', Punctuation, '#pop'),
         ],
     }
+    tokens.update(gen_erlang_sigil_rules())
 
 
 class ErlangShellLexer(Lexer):

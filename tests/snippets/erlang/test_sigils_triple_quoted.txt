@@ -1,0 +1,60 @@
+---input---
+A = ~"""
+  a "b" \" ~p """
+  """,
+B = ~b"""
+  a\n
+  \"""
+  """,
+C = ~S"""""
+  """
+  """"
+  """"",
+ok.
+
+---tokens---
+'A'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~'           Literal.String.Affix
+'"""'         Literal.String
+'\n  a "b" \\" ' Literal.String
+'~p'          Literal.String.Interpol
+' """\n'      Literal.String
+
+'  """'       Literal.String
+','           Punctuation
+'\n'          Text.Whitespace
+
+'B'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~b'          Literal.String.Affix
+'"""'         Literal.String
+'\n  a'       Literal.String
+'\\n'         Literal.String.Escape
+'\n  '        Literal.String
+'\\"'         Literal.String.Escape
+'""\n'        Literal.String
+
+'  """'       Literal.String
+','           Punctuation
+'\n'          Text.Whitespace
+
+'C'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~S'          Literal.String.Affix
+'"""""'       Literal.String
+'\n  """\n  """"\n' Literal.String
+
+'  """""'     Literal.String
+','           Punctuation
+'\n'          Text.Whitespace
+
+'ok'          Name
+'.'           Punctuation
+'\n'          Text.Whitespace

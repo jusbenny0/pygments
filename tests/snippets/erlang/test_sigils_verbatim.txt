@@ -1,0 +1,108 @@
+---input---
+A = ~B"C:\", B = ~S(a\), C = ~B[^\d+\],
+D = ~B{\}, E = ~S<\>, F = ~B/\/, G = ~S|\|.
+H = ~B'\', I = ~S`\`, J = ~B#\#.
+
+---tokens---
+'A'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~B'          Literal.String.Affix
+'"'           Literal.String
+'C:\\'        Literal.String
+'"'           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'B'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~S'          Literal.String.Affix
+'('           Literal.String
+'a\\'         Literal.String
+')'           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'C'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~B'          Literal.String.Affix
+'['           Literal.String
+'^\\d+\\'     Literal.String
+']'           Literal.String
+','           Punctuation
+'\n'          Text.Whitespace
+
+'D'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~B'          Literal.String.Affix
+'{'           Literal.String
+'\\'          Literal.String
+'}'           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'E'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~S'          Literal.String.Affix
+'<'           Literal.String
+'\\'          Literal.String
+'>'           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'F'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~B'          Literal.String.Affix
+'/'           Literal.String
+'\\'          Literal.String
+'/'           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'G'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~S'          Literal.String.Affix
+'|'           Literal.String
+'\\'          Literal.String
+'|'           Literal.String
+'.'           Punctuation
+'\n'          Text.Whitespace
+
+'H'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~B'          Literal.String.Affix
+"'"           Literal.String
+'\\'          Literal.String
+"'"           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'I'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~S'          Literal.String.Affix
+'`'           Literal.String
+'\\'          Literal.String
+'`'           Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'J'           Name.Variable
+' '           Text.Whitespace
+'='           Operator
+' '           Text.Whitespace
+'~B'          Literal.String.Affix
+'#'           Literal.String
+'\\'          Literal.String
+'#'           Literal.String
+'.'           Punctuation
+'\n'          Text.Whitespace
