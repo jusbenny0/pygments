@@ -103,13 +103,15 @@ class ErlangLexer(RegexLexer):
 
         # Triple-quoted strings end at a line that starts with as many quotes
         # as the opening line has, or else at the end of the text. Without a
-        # letter they are verbatim, unlike with the other delimiters.
+        # letter they are verbatim, unlike with the other delimiters. They are
+        # also allowed without a sigil prefix; the lookbehind avoids trying
+        # every position in a long run of quotes.
         triquot = (r'("{3,})([^\S\n]*\n(?:.*\n)*?)'
                    r'([^\S\n]*\2|.*\Z)')
 
         states = {
             'sigils': [
-                (r'(~[BS]?)' + triquot,
+                (r'(~[BS]?|(?<!"))' + triquot,
                  bygroups(String.Affix, String,
                           using(this, state='sigil-verbatim'), String)),
                 (r'(~[bs])' + triquot,
@@ -161,8 +163,8 @@ class ErlangLexer(RegexLexer):
             (words(word_operators, suffix=r'\b'), Operator.Word),
             (r'^-', Punctuation, 'directive'),
             (operators, Operator),
-            (r'"', String, 'string'),
             include('sigils'),
+            (r'"', String, 'string'),
             (r'<<', Name.Label),
             (r'>>', Name.Label),
             ('(' + atom_re + ')(:)', bygroups(Name.Namespace, Punctuation)),
