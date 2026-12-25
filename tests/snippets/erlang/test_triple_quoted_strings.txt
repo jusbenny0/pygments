@@ -1,0 +1,45 @@
+---input---
+-doc """
+Returns "`~{E1, ...,
+EN}~`" and "a" \"
+""".
+f() -> """"
+  """
+  """", "" "a".
+
+---tokens---
+'-'           Punctuation
+'doc'         Name.Entity
+' '           Text.Whitespace
+'"""'         Literal.String
+'\nReturns "`' Literal.String
+'~'           Literal.String
+'{E1, ...,\nEN}' Literal.String
+'~'           Literal.String
+'`" and "a" \\"\n' Literal.String
+
+'"""'         Literal.String
+'.'           Punctuation
+'\n'          Text.Whitespace
+
+'f'           Name.Function
+'('           Punctuation
+')'           Punctuation
+' '           Text.Whitespace
+'-'           Operator
+'>'           Operator
+' '           Text.Whitespace
+'""""'        Literal.String
+'\n  """\n'   Literal.String
+
+'  """"'      Literal.String
+','           Punctuation
+' '           Text.Whitespace
+'"'           Literal.String
+'"'           Literal.String
+' '           Text.Whitespace
+'"'           Literal.String
+'a'           Literal.String
+'"'           Literal.String
+'.'           Punctuation
+'\n'          Text.Whitespace
